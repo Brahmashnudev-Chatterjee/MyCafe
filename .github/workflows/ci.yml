@@ -49,7 +49,7 @@ jobs:
       - name: Archive the production frontend
         if: github.event_name == 'push' && github.ref_type == 'tag'
         run: tar -czf "$RUNNER_TEMP/cafe-rasa-client.tar.gz" -C client/dist .
-      - uses: actions/upload-artifact@v6
+      - uses: actions/upload-artifact@v7
         if: github.event_name == 'push' && github.ref_type == 'tag'
         with:
           name: release-client
@@ -109,7 +109,7 @@ jobs:
         if: matrix.browser == 'chromium'
       - run: npm run test:perf --workspace client -- --reporter=list
         if: matrix.browser == 'chromium'
-      - uses: actions/upload-artifact@v6
+      - uses: actions/upload-artifact@v7
         if: failure()
         with:
           name: playwright-${{ matrix.browser }}
