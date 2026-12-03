@@ -1,0 +1,21 @@
+{
+  "name": "cafe-rasa",
+  "private": true,
+  "engines": {
+    "node": "^22.12.0 || ^24.0.0 || >=26.0.0"
+  },
+  "workspaces": [
+    "client",
+    "server"
+  ],
+  "scripts": {
+    "dev": "concurrently -n server,client -c cyan,magenta \"npm run dev -w server\" \"npm run dev -w client\"",
+    "test": "npm run test -w server",
+    "test:e2e": "npm run test:e2e -w client",
+    "bootstrap-admin": "npm run bootstrap-admin -w server",
+    "reset-admin-mfa": "npm run reset-admin-mfa -w server"
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.1"
+  }
+}
