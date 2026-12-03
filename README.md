@@ -106,3 +106,18 @@ npm run test:e2e --workspace client -- e2e/responsive.spec.js --project=chromium
 ```
 
 The production client build and all 10 checks in this focused run passed for the indigo and lime update.
+
+## GitHub Actions CI/CD
+
+The [CI/CD workflow](.github/workflows/ci.yml) runs on pull requests, pushes to `main`, version tags such as `v1.0.0`, and manual runs from the **Actions** tab. It runs the API tests, production client build, and dependency audit on Node.js 24. Playwright and axe checks run on Chromium, Firefox, and WebKit with a fresh MongoDB service for each browser job. The Chromium job also runs the production preview performance checks. Failed browser runs attach Playwright traces when available.
+
+To publish a version, add the `PRODUCTION_API_URL` repository variable under **Settings → Secrets and variables → Actions → Variables**. Use the public HTTPS API base ending in `/api/v1`, for example `https://api.example.com/api/v1`. Vite embeds this URL in the frontend build. CI uses its own temporary JWT and MFA values, so production server secrets belong on the API host. [GitHub Actions configuration variables](https://docs.github.com/en/actions/reference/workflows-and-actions/variables)
+
+Tag the commit you want to release and push the tag:
+
+```powershell
+git tag v1.0.0
+git push origin v1.0.0
+```
+
+After all checks pass, the workflow publishes a GitHub Release with `cafe-rasa-client.tar.gz` and GitHub's source archives for the tag. Extract the frontend archive on your web host and configure SPA fallback to `index.html`. Run the API from the tagged source with `npm ci --omit=dev` and `npm run start --workspace server`. Configure MongoDB, JWT and MFA keys, and `CLIENT_URL` on the API host. Serve the frontend and API over HTTPS on the same site so session cookies work. GitHub Releases is the delivery destination for this workflow. [GitHub CLI release command](https://cli.github.com/manual/gh_release_create)

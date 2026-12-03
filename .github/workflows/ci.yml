@@ -1,47 +1,136 @@
-name: CI
+name: CI/CD
 
 on:
   push:
+    branches: [main]
+    tags: ['v[0-9]+.[0-9]+.[0-9]+']
   pull_request:
   workflow_dispatch:
 
 permissions:
   contents: read
 
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref_type != 'tag' }}
+
 jobs:
-  quality:
+  check:
+    name: API tests, build and audit
     runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm audit --workspaces --audit-level=moderate
+      - name: Configure the API URL for release builds
+        if: github.event_name == 'push' && github.ref_type == 'tag'
+        env:
+          PRODUCTION_API_URL: ${{ vars.PRODUCTION_API_URL }}
+        run: |
+          node <<'NODE'
+          const { appendFileSync } = require('node:fs');
+          const value = process.env.PRODUCTION_API_URL;
+          const url = URL.canParse(value) ? new URL(value) : null;
+          if (!url || url.protocol !== 'https:' || url.username || url.password || url.search || url.hash || !url.pathname.replace(/\/$/, '').endsWith('/api/v1')) {
+            console.error('Set PRODUCTION_API_URL to the HTTPS API base URL ending in /api/v1.');
+            process.exit(1);
+          }
+          appendFileSync(process.env.GITHUB_ENV, `VITE_API_URL=${url.href.replace(/\/$/, '')}\n`);
+          NODE
+      - run: npm run build --workspace client
+      - name: Archive the production frontend
+        if: github.event_name == 'push' && github.ref_type == 'tag'
+        run: tar -czf "$RUNNER_TEMP/cafe-rasa-client.tar.gz" -C client/dist .
+      - uses: actions/upload-artifact@v6
+        if: github.event_name == 'push' && github.ref_type == 'tag'
+        with:
+          name: release-client
+          path: ${{ runner.temp }}/cafe-rasa-client.tar.gz
+          if-no-files-found: error
+
+  browser:
+    name: Browser tests (${{ matrix.browser }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
     services:
       mongodb:
-        image: mongodb/mongodb-community-server:7.0-ubuntu2204
+        image: mongo:7
         ports:
           - 27017:27017
         options: >-
-          --health-cmd "mongosh --quiet --eval 'db.runCommand({ ping: 1 }).ok'"
+          --health-cmd "mongosh --quiet --eval 'db.adminCommand({ ping: 1 })'"
           --health-interval 10s
           --health-timeout 5s
           --health-retries 10
     env:
       NODE_ENV: development
-      MONGODB_URI: mongodb://127.0.0.1:27017/cafe-rasa
+      MONGOMS_DISABLE_POSTINSTALL: '1'
+      MONGODB_URI: mongodb://127.0.0.1:27017/cafe-rasa-ci
       CLIENT_URL: http://localhost:5173
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
         with:
           node-version: 24
           cache: npm
       - run: npm ci
-      - name: Create ephemeral test secrets
+      - name: Generate test-only secrets
         run: |
-          echo "JWT_ACCESS_SECRET=$(openssl rand -hex 32)" >> "$GITHUB_ENV"
-          echo "JWT_REFRESH_SECRET=$(openssl rand -hex 32)" >> "$GITHUB_ENV"
-          echo "MFA_ENCRYPTION_KEY=$(openssl rand -hex 32)" >> "$GITHUB_ENV"
-      - run: npm test
-        env:
-          NODE_ENV: test
-      - run: npx playwright install --with-deps chromium firefox webkit
-      - run: npm run test:e2e --workspace client -- --reporter=list
+          for name in JWT_ACCESS_SECRET JWT_REFRESH_SECRET MFA_ENCRYPTION_KEY; do
+            value=$(openssl rand -hex 32)
+            echo "::add-mask::$value"
+            printf '%s=%s\n' "$name" "$value" >> "$GITHUB_ENV"
+          done
+      - name: Install Playwright browser
+        run: npm exec --workspace client -- playwright install --with-deps "${{ matrix.browser }}"
+      - name: Run Playwright and axe checks
+        run: >-
+          npm run test:e2e --workspace client --
+          --project="${{ matrix.browser }}-desktop-1920"
+          --project="${{ matrix.browser }}-laptop-1366"
+          --project="${{ matrix.browser }}-tablet-768"
+          --project="${{ matrix.browser }}-mobile-390"
+          --output="$RUNNER_TEMP/playwright-results" --reporter=list
       - run: npm run build --workspace client
+        if: matrix.browser == 'chromium'
       - run: npm run test:perf --workspace client -- --reporter=list
-      - run: npm audit --workspaces --audit-level=moderate
+        if: matrix.browser == 'chromium'
+      - uses: actions/upload-artifact@v6
+        if: failure()
+        with:
+          name: playwright-${{ matrix.browser }}
+          path: ${{ runner.temp }}/playwright-results
+          retention-days: 7
+          if-no-files-found: ignore
+
+  release:
+    name: Publish GitHub release
+    if: github.event_name == 'push' && github.ref_type == 'tag'
+    needs: [check, browser]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v7
+        with:
+          name: release-client
+      - name: Publish the frontend archive and tagged source
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: gh release create "$GITHUB_REF_NAME" cafe-rasa-client.tar.gz --verify-tag --generate-notes
