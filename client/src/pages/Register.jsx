@@ -27,9 +27,9 @@ export default function Register() {
 
   return (
     <main className="auth-page" aria-labelledby="register-page-title">
-      <BrandLink className="auth-brand" />
       <section className="auth-card" aria-labelledby="register-page-title">
         <header className="auth-card-heading">
+          <BrandLink className="auth-brand" />
           <h1 id="register-page-title">Create your account</h1>
           <p>Order at your table and keep track of bills and rewards.</p>
         </header>

@@ -63,9 +63,9 @@ export default function Login() {
 
   return (
     <main className="auth-page" aria-labelledby="login-page-title">
-      <BrandLink className="auth-brand" />
       <section className="auth-card" aria-labelledby="login-page-title">
         <header className="auth-card-heading">
+          <BrandLink className="auth-brand" />
           <h1 id="login-page-title">{challenge ? "Verify your sign-in" : "Sign in to Café Rasa"}</h1>
         </header>
         {error && <p className="auth-error" role="alert">{error}</p>}
