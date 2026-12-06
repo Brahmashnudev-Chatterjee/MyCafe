@@ -6,11 +6,11 @@ import LoadingSkeleton from "../../components/LoadingSkeleton";
 
 const currency = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 });
 const axisCurrency = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", notation: "compact", maximumFractionDigits: 1 });
-const indigoSeries = { fill: "var(--primary)", stroke: "var(--surface)" };
-const limeSeries = { fill: "var(--secondary)", stroke: "var(--secondary-edge)" };
-const tickStyle = { fill: "var(--muted)", fontSize: 12 };
-const tooltipStyle = { backgroundColor: "var(--surface)", borderColor: "var(--line)", color: "var(--primary)" };
-const tooltipItemStyle = { color: "var(--primary)" };
+const goldSeries = { fill: "var(--color-primary)", stroke: "var(--surface)" };
+const tealSeries = { fill: "var(--color-accent-teal)", stroke: "var(--surface)" };
+const tickStyle = { fill: "var(--color-text-secondary)", fontSize: 12 };
+const tooltipStyle = { backgroundColor: "var(--surface)", borderColor: "var(--secondary-edge)", color: "var(--ink)" };
+const tooltipItemStyle = { color: "var(--ink)" };
 
 function legendLabel(value) {
   return <span className="chart-legend-label">{value}</span>;
@@ -59,8 +59,8 @@ export default function Analytics() {
                   <YAxis width={62} tick={tickStyle} tickFormatter={(value) => axisCurrency.format(value)} />
                   <Tooltip formatter={(value) => currency.format(value)} contentStyle={tooltipStyle} itemStyle={tooltipItemStyle} cursor={{ fill: "var(--tint)" }} />
                   <Legend formatter={legendLabel} />
-                  <Bar dataKey="sales" name="Revenue" {...indigoSeries} radius={[4, 4, 0, 0]} isAnimationActive={false} />
-                  <Bar dataKey="expenditure" name="Expenditure" {...limeSeries} radius={[4, 4, 0, 0]} isAnimationActive={false} />
+                  <Bar dataKey="sales" name="Revenue" {...goldSeries} radius={[2, 2, 0, 0]} isAnimationActive={false} />
+                  <Bar dataKey="expenditure" name="Expenditure" {...tealSeries} radius={[2, 2, 0, 0]} isAnimationActive={false} />
                 </BarChart>
               </ResponsiveContainer>
             </div>
@@ -70,7 +70,7 @@ export default function Analytics() {
               <ResponsiveContainer width="100%" height="100%">
                 <PieChart>
                   <Pie data={data.salesBreakdown} dataKey="value" nameKey="name" outerRadius="72%" isAnimationActive={false}>
-                    {data.salesBreakdown.map((entry) => <Cell key={entry.name} {...(entry.name === "Offers" ? limeSeries : indigoSeries)} />)}
+                    {data.salesBreakdown.map((entry) => <Cell key={entry.name} {...(entry.name === "Offers" ? tealSeries : goldSeries)} />)}
                   </Pie>
                   <Tooltip formatter={(value) => currency.format(value)} contentStyle={tooltipStyle} itemStyle={tooltipItemStyle} />
                   <Legend verticalAlign="bottom" formatter={legendLabel} />

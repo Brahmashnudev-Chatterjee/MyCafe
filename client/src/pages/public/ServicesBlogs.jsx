@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { apiRequest } from "../../api";
 import ContentImage from "../../components/ContentImage";
+import JournalCard from "../../components/JournalCard";
 
 export default function ServicesBlogs() {
   const [blogs, setBlogs] = useState(null);
@@ -39,13 +40,7 @@ export default function ServicesBlogs() {
         {error ? <p role="status">The journal is temporarily unavailable.</p> :
           !blogs ? <p role="status">Loading posts…</p> : blogs.length === 0 ? <p>No posts have been published yet.</p> : (
         <div className="blog-grid">
-          {blogs.map((blog) => (
-            <article key={blog._id}>
-              <ContentImage src={blog.coverImageUrl} width="360" height="225" />
-              <h3><Link to={`/journal/${encodeURIComponent(blog.slug)}`}>{blog.title}</Link></h3>
-              <p>{blog.summary}</p>
-            </article>
-          ))}
+          {blogs.map((blog) => <JournalCard key={blog._id} post={blog} />)}
         </div>
         )}
       </section>

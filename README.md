@@ -14,14 +14,19 @@ Admin pages are under `/admin`: `dashboard`, `analytics`, `users`, `menu`, `kitc
 
 ## Design system
 
-The public site, customer portal and admin portal share the theme in [`client/src/styles.css`](client/src/styles.css).
+The Luxury Dark Heritage Café design applies to the public site, sign-in and registration, and both portals. The visual reference is [`REF.png`](REF.png). The exact palette, typography and spacing tokens are in [`client/src/styles.css`](client/src/styles.css).
 
 | Color | Hex | Use |
 | --- | --- | --- |
-| Deep indigo | `#221940` | Navigation, primary buttons, chart revenue and menu sales |
-| Vivid lime | `#94C514` | Secondary buttons, selected states, notification badges, chart expenditure and offer sales |
+| Charcoal | `#131417` | Page backgrounds and text on gold controls |
+| Soft charcoal | `#1B1D22` / `#17191D` / `#202126` | Secondary areas, navigation, and cards |
+| Antique gold | `#D4AD70` / `#E8C58D` | Primary buttons, selected states, focus, and chart revenue |
+| Ivory | `#F4EFE6` | Main text on dark surfaces |
+| Bronze and teal | `#927043` / `#087F80` | Borders and secondary chart series |
 
-Primary buttons use white text. Lime controls use deep indigo text. Warnings and errors have distinct colors.
+Cormorant Garamond is used for the wordmark and section headings, Playfair Display for page titles, Lora for editorial copy, Poppins for controls, and Inter for portal data. Great Vibes is reserved for the hero tagline. The layout uses a 1280px content maximum, fine borders, and 2–6px corner radii on controls and panels. CSS motion respects the device’s reduced-motion preference.
+
+The hero uses the supplied dark background as a decorative WebP layer. The shared brand link and favicon use optimized copies of the supplied [`logo.png`](logo.png). The two illustrative photos are by [Lisa Fotios](https://www.pexels.com/photo/coffee-shop-1833769/) and [Musa Ortaç](https://www.pexels.com/photo/cozy-cafe-corner-with-ambient-lighting-33039446/). Menu highlights, gallery images, reviews, offers and journal entries use published API data.
 
 ## Local prerequisites
 
@@ -102,10 +107,10 @@ transferred bytes without CPU/network throttling.
 To rerun the theme, responsive layout, keyboard navigation and axe checks at 1920px and 390px in Chromium:
 
 ```powershell
-npm run test:e2e --workspace client -- e2e/responsive.spec.js --project=chromium-desktop-1920 --project=chromium-mobile-390 --grep 'routes fit|indigo and lime theme|portal dialogs' --reporter=list
+npm run test:e2e --workspace client -- e2e/responsive.spec.js --project=chromium-desktop-1920 --project=chromium-laptop-1366 --project=chromium-tablet-768 --project=chromium-mobile-390 --grep 'routes fit|heritage theme|portal dialogs' --reporter=list
 ```
 
-The production client build and all 10 checks in this focused run passed for the indigo and lime update.
+The responsive suite checks all existing public, customer, and admin routes. It covers the 360px, 390px, 768px, 1024px, 1440px, and 1920px design widths, plus existing 320px and 1366px coverage. Axe scans run on the desktop and phone route matrices and in the relevant dialog checks.
 
 ## Deploy Café Rasa on Render
 

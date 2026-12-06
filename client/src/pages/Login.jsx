@@ -3,7 +3,7 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import QRCode from "qrcode";
 import EyePasswordInput from "../components/EyePasswordInput";
 import { useAuth } from "../context/AuthContext";
-import cafeRasaLogo from "../../../logo.png";
+import BrandLink from "../components/BrandLink";
 
 export default function Login() {
   const { login, setupAdminMfa, verifyAdminMfa } = useAuth();
@@ -63,10 +63,7 @@ export default function Login() {
 
   return (
     <main className="auth-page" aria-labelledby="login-page-title">
-      <Link className="auth-brand" to="/">
-        <img src={cafeRasaLogo} alt="" />
-        <span>Café Rasa</span>
-      </Link>
+      <BrandLink className="auth-brand" />
       <section className="auth-card" aria-labelledby="login-page-title">
         <header className="auth-card-heading">
           <h1 id="login-page-title">{challenge ? "Verify your sign-in" : "Sign in to Café Rasa"}</h1>
@@ -136,7 +133,7 @@ function MfaQr({ uri }) {
   useEffect(() => {
     let active = true;
     if (!uri) return undefined;
-    QRCode.toDataURL(uri, { width: 220, margin: 1, color: { dark: "#221940", light: "#ffffff" } })
+    QRCode.toDataURL(uri, { width: 220, margin: 1, color: { dark: "#131417", light: "#F4EFE6" } })
       .then((result) => { if (active) setSource(result); })
       .catch(() => { if (active) setSource(""); });
     return () => { active = false; };

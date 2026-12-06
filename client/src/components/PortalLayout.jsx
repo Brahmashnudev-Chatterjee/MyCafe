@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { useOrderCart } from "../context/OrderCartContext";
-import cafeRasaLogo from "../../../logo.png";
+import BrandLink from "./BrandLink";
 import NotificationCenter from "./NotificationCenter";
 
 const navigation = {
@@ -62,10 +62,7 @@ export default function PortalLayout({ role }) {
       {isOpen && <div className="portal-scrim" aria-hidden="true" onClick={closeNavigation} />}
       <aside id="portal-sidebar" className={`portal-sidebar${isOpen ? " is-open" : ""}`} onKeyDown={(event) => { if (event.key === "Escape" && isOpen) closeNavigation(); }}>
         <button ref={closeButton} className="portal-drawer-close" type="button" onClick={closeNavigation}>Close navigation</button>
-        <NavLink className="portal-brand" to={role === "admin" ? "/admin/dashboard" : "/user/dashboard"} onClick={() => { if (isOpen) closeNavigation(); }}>
-          <img src={cafeRasaLogo} alt="" width="42" height="42" />
-          <span>Café Rasa</span>
-        </NavLink>
+        <BrandLink className="portal-brand" to={role === "admin" ? "/admin/dashboard" : "/user/dashboard"} onClick={() => { if (isOpen) closeNavigation(); }} />
         <nav className="portal-nav" aria-label={role === "admin" ? "Admin navigation" : "Customer navigation"}>
           {navigation[role].map(([to, label]) => (
             <NavLink className="portal-nav-link" to={to} key={to} end onClick={() => { if (isOpen) closeNavigation(); }}>{label}</NavLink>

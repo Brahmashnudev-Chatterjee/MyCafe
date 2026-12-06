@@ -15,7 +15,6 @@ import ServicesBlogs from "./pages/public/ServicesBlogs";
 import Enquiry from "./pages/public/Enquiry";
 import PortalLayout from "./components/PortalLayout";
 import LoadingSkeleton from "./components/LoadingSkeleton";
-import cafeRasaBackground from "../../background.png";
 
 const Analytics = lazy(() => import("./pages/admin/Analytics"));
 const Menu = lazy(() => import("./pages/user/Menu"));
@@ -39,7 +38,7 @@ function AppRoutes() {
   }, [location.pathname, location.hash]);
 
   return (
-    <div className="route-stage" style={{ "--cafe-cover-art": `url(${cafeRasaBackground})` }}>
+    <div className="route-stage">
       <Suspense fallback={<div className="route-loading"><LoadingSkeleton lines={4} /></div>}>
         <Routes location={location}>
           <Route element={<PublicLayout />}>

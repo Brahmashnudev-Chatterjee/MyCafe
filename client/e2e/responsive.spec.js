@@ -111,40 +111,47 @@ async function checkAxe(page, label) {
   })), label).toEqual([]);
 }
 
-test("indigo and lime theme reaches public controls and both analytics charts", async ({ page }) => {
-  const indigo = "rgb(34, 25, 64)";
-  const lime = "rgb(148, 197, 20)";
+test("heritage theme reaches public controls and both analytics charts", async ({ page }) => {
+  const charcoal = "rgb(19, 20, 23)";
+  const navbar = "rgb(23, 25, 29)";
+  const gold = "rgb(212, 173, 112)";
+  const teal = "rgb(8, 127, 128)";
   await mockReadOnlyApi(page, "guest");
   await page.goto("/");
-  await expect(page.locator(".site-header")).toHaveCSS("background-color", indigo);
-  await expect(page.getByRole("link", { name: "Browse the menu", exact: true })).toHaveCSS("background-color", indigo);
+  await expect(page.locator(".site-header")).toHaveCSS("background-color", navbar);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Welcome to Café Rasa");
+  await expect(page.getByRole("link", { name: "Browse the menu", exact: true })).toHaveCSS("background-color", gold);
   const secondary = page.getByRole("link", { name: "About Café Rasa", exact: true });
-  await expect(secondary).toHaveCSS("background-color", lime);
-  await expect(secondary).toHaveCSS("color", indigo);
+  await expect(secondary).toHaveCSS("background-color", charcoal);
+  await expect(secondary).toHaveCSS("color", gold);
+  await expect.poll(() => page.locator(".hero-portrait img").evaluate((photo) => photo.naturalWidth)).toBeGreaterThan(0);
+  await expect(page.getByRole("heading", { name: menuItem.name })).toBeVisible();
+  await expect(page.getByRole("heading", { name: review.title })).toBeVisible();
+  await expect(page.getByRole("link", { name: blog.title })).toHaveAttribute("href", "/journal/coffee-at-table");
 
   await mockReadOnlyApi(page, "admin");
   await page.goto("/admin/analytics");
   await expect(page.getByRole("heading", { name: "Analytics Dashboard" })).toBeVisible();
   const mobileMenu = page.getByRole("button", { name: "Open navigation menu" });
   if (await mobileMenu.isVisible()) await mobileMenu.click();
-  await expect(page.locator(".portal-sidebar")).toHaveCSS("background-color", indigo);
-  await expect(page.getByRole("link", { name: "Analytics", exact: true })).toHaveCSS("background-color", lime);
+  await expect(page.locator(".portal-sidebar")).toHaveCSS("background-color", navbar);
+  await expect(page.getByRole("link", { name: "Analytics", exact: true })).toHaveCSS("border-inline-start-color", gold);
   if (await page.getByRole("button", { name: "Close navigation" }).isVisible()) {
     await page.getByRole("button", { name: "Close navigation" }).click();
   }
 
   for (const chart of [".recharts-bar", ".recharts-pie"]) {
     const series = page.locator(chart);
-    await expect(series.locator('path[fill="var(--primary)"]').first()).toHaveCSS("fill", indigo);
-    await expect(series.locator('path[fill="var(--secondary)"]').first()).toHaveCSS("fill", lime);
+    await expect(series.locator('path[fill="var(--color-primary)"]').first()).toHaveCSS("fill", gold);
+    await expect(series.locator('path[fill="var(--color-accent-teal)"]').first()).toHaveCSS("fill", teal);
   }
   if (await mobileMenu.isVisible()) {
     await expect(mobileMenu).toHaveAttribute("aria-expanded", "false");
     await mobileMenu.hover();
-    await expect(mobileMenu).toHaveCSS("background-color", lime);
-    await expect(mobileMenu).toHaveCSS("color", indigo);
+    await expect(mobileMenu).toHaveCSS("background-color", gold);
+    await expect(mobileMenu).toHaveCSS("color", charcoal);
   }
-  await checkAxe(page, "indigo and lime analytics page");
+  await checkAxe(page, "heritage analytics page");
 });
 
 test("success notification survives public navigation and dismisses itself", async ({ page }) => {
@@ -228,7 +235,7 @@ for (const role of Object.keys(routes)) {
     test.setTimeout(120_000);
     await mockReadOnlyApi(page, role);
     const width = page.viewportSize().width;
-    const widths = width === 390 ? [390, 320] : width === 1366 ? [1366, 1440] : [width];
+    const widths = width === 390 ? [390, 360, 320] : width === 1366 ? [1366, 1024, 1440] : [width];
 
     for (const path of routes[role]) {
       await page.goto(path);

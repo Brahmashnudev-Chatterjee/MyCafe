@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import EyePasswordInput from "../components/EyePasswordInput";
 import { useAuth } from "../context/AuthContext";
-import cafeRasaLogo from "../../../logo.png";
+import BrandLink from "../components/BrandLink";
 
 export default function Register() {
   const { register } = useAuth();
@@ -27,10 +27,7 @@ export default function Register() {
 
   return (
     <main className="auth-page" aria-labelledby="register-page-title">
-      <Link className="auth-brand" to="/">
-        <img src={cafeRasaLogo} alt="" />
-        <span>Café Rasa</span>
-      </Link>
+      <BrandLink className="auth-brand" />
       <section className="auth-card" aria-labelledby="register-page-title">
         <header className="auth-card-heading">
           <h1 id="register-page-title">Create your account</h1>
