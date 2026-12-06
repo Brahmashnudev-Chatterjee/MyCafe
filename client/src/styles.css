@@ -328,7 +328,13 @@ input[type="checkbox"], input[type="radio"] { flex: none; inline-size: 1.125rem;
 }
 .portal-user-name { flex: 1; min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .portal-topbar-actions { flex: none; display: flex; align-items: center; gap: .5rem; margin-inline-start: auto; }
-.portal-topbar :is(.portal-menu-button, .portal-logout, .notification-bell, .table-order-header-button) { border: 1px solid var(--nav-line); color: var(--on-primary); background: var(--primary); }
+.portal-topbar :is(.portal-menu-button, .portal-logout, .notification-bell, .table-order-header-button) {
+  border: 1px solid var(--nav-line);
+  color: var(--on-primary);
+  background: var(--primary);
+  /* The foreground and background invert together on hover. */
+  transition: border-color 150ms ease;
+}
 .portal-topbar :is(.portal-menu-button, .portal-logout, .notification-bell, .table-order-header-button):hover { border-color: var(--secondary); background: var(--secondary); color: var(--primary); }
 .portal-content { width: min(100%, 95rem); padding: clamp(1rem, 3.5vw, 2.75rem) var(--gutter) var(--section); margin-inline: auto; }
 .operations-page { min-inline-size: 0; }

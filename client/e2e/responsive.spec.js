@@ -105,7 +105,10 @@ async function checkAxe(page, label) {
   const { violations } = await new AxeBuilder({ page })
     .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
     .analyze();
-  expect(violations.map(({ id, nodes }) => ({ id, targets: nodes.map(({ target }) => target) })), label).toEqual([]);
+  expect(violations.map(({ id, nodes }) => ({
+    id,
+    nodes: nodes.map(({ target, failureSummary }) => ({ target, failureSummary }))
+  })), label).toEqual([]);
 }
 
 test("indigo and lime theme reaches public controls and both analytics charts", async ({ page }) => {
@@ -134,6 +137,12 @@ test("indigo and lime theme reaches public controls and both analytics charts", 
     const series = page.locator(chart);
     await expect(series.locator('path[fill="var(--primary)"]').first()).toHaveCSS("fill", indigo);
     await expect(series.locator('path[fill="var(--secondary)"]').first()).toHaveCSS("fill", lime);
+  }
+  if (await mobileMenu.isVisible()) {
+    await expect(mobileMenu).toHaveAttribute("aria-expanded", "false");
+    await mobileMenu.hover();
+    await expect(mobileMenu).toHaveCSS("background-color", lime);
+    await expect(mobileMenu).toHaveCSS("color", indigo);
   }
   await checkAxe(page, "indigo and lime analytics page");
 });
@@ -288,10 +297,8 @@ test("public content, navigation and portal dialogs work with the keyboard", asy
 test("community review layout and controls work at desktop and phone widths", async ({ page }) => {
   await mockReadOnlyApi(page, "user");
   await page.goto("/user/reviews");
-  // Firefox build 1572 can crash if axe and a named role locator both resolve aria-labelledby.
-  // https://github.com/microsoft/playwright/issues/43967
-  const feed = page.locator('section[aria-labelledby="reviews-feed-title"]');
-  const editor = page.locator('form[aria-labelledby="review-editor"]');
+  const feed = page.getByRole("region", { name: "Guest reviews" });
+  const editor = page.getByRole("form", { name: "Write a review" });
   const comments = feed.getByRole("button", { name: "Comments 1" });
   await expect(feed.getByRole("heading", { name: review.title })).toBeVisible();
   await expect(comments).toHaveAttribute("aria-expanded", "false");

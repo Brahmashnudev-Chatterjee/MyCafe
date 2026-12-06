@@ -6,6 +6,7 @@ import LoadingSkeleton from "../../components/LoadingSkeleton";
 
 const emptyReview = { rating: 5, title: "", content: "" };
 const dates = new Intl.DateTimeFormat("en-IN", { dateStyle: "medium" });
+const feedTitle = "Guest reviews";
 
 export default function Reviews() {
   const { user } = useAuth();
@@ -18,6 +19,7 @@ export default function Reviews() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const editorHeading = useRef(null);
+  const editorTitle = editingId ? "Edit your review" : "Write a review";
 
   async function load() {
     const { reviews: items } = await apiRequest("/reviews");
@@ -67,8 +69,8 @@ export default function Reviews() {
       </header>
 
       <div className="reviews-layout">
-        <section className="reviews-feed" aria-labelledby="reviews-feed-title">
-          <h2 id="reviews-feed-title">Guest reviews</h2>
+        <section className="reviews-feed" aria-label={feedTitle}>
+          <h2>{feedTitle}</h2>
           {feedError && <p role="alert" className="notice">{feedError}</p>}
           {loading ? <LoadingSkeleton lines={4} label="Loading reviews" /> : (
             <div className="review-list">
@@ -80,8 +82,8 @@ export default function Reviews() {
           )}
         </section>
 
-        <form className="review-form" onSubmit={submit} aria-labelledby="review-editor">
-          <h2 id="review-editor" tabIndex={-1} ref={editorHeading}>{editingId ? "Edit your review" : "Write a review"}</h2>
+        <form className="review-form" onSubmit={submit} aria-label={editorTitle}>
+          <h2 id="review-editor" tabIndex={-1} ref={editorHeading}>{editorTitle}</h2>
           <p className="review-editor-note">Your review will appear on the public Café Rasa site.</p>
           {editorError && <p className="form-status error" role="alert">{editorError}</p>}
           <label>
