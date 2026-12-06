@@ -164,7 +164,7 @@ test("success notification survives public navigation and dismisses itself", asy
   await page.getByRole("link", { name: "About", exact: true }).click();
   await expect(page.getByRole("heading", { name: "About Café Rasa" })).toBeVisible();
   await expect(toast).toBeVisible();
-  await expect(toast).toHaveCount(0, { timeout: 4000 });
+  await expect(toast).toHaveCount(0);
 });
 
 test("live notifications appear on public pages for signed-in guests and stay in the inbox", async ({ page }) => {
@@ -204,7 +204,7 @@ test("live notifications appear on public pages for signed-in guests and stay in
     createdAt, isRead: false
   });
   await expect(toast).toHaveText(/Your table order has been served/);
-  await expect(toast).toHaveCount(0, { timeout: 4000 });
+  await expect(toast).toHaveCount(0);
 
   const menu = page.getByRole("button", { name: "Menu", exact: true });
   if (await menu.isVisible()) await menu.click();
@@ -288,8 +288,10 @@ test("public content, navigation and portal dialogs work with the keyboard", asy
 test("community review layout and controls work at desktop and phone widths", async ({ page }) => {
   await mockReadOnlyApi(page, "user");
   await page.goto("/user/reviews");
-  const feed = page.getByRole("region", { name: "Guest reviews" });
-  const editor = page.getByRole("form", { name: "Write a review" });
+  // Firefox build 1572 can crash if axe and a named role locator both resolve aria-labelledby.
+  // https://github.com/microsoft/playwright/issues/43967
+  const feed = page.locator('section[aria-labelledby="reviews-feed-title"]');
+  const editor = page.locator('form[aria-labelledby="review-editor"]');
   const comments = feed.getByRole("button", { name: "Comments 1" });
   await expect(feed.getByRole("heading", { name: review.title })).toBeVisible();
   await expect(comments).toHaveAttribute("aria-expanded", "false");
@@ -368,7 +370,7 @@ test("admin menu item controls reveal, restore and delete items under their cate
   await createForm.getByRole("button", { name: "Create item" }).click();
   await expect(toast("Roasted coffee added to the menu.")).toBeVisible();
   await expect(categoryPanel.getByRole("heading", { name: "Roasted coffee" })).toBeVisible();
-  await expect(toast("Roasted coffee added to the menu.")).toHaveCount(0, { timeout: 4000 });
+  await expect(toast("Roasted coffee added to the menu.")).toHaveCount(0);
 
   await expect(categoryPanel.getByRole("heading", { name: menuItem.name })).toBeVisible();
   await expect(categoryPanel.getByText(hiddenItem.name, { exact: true })).toBeHidden();
@@ -402,7 +404,7 @@ test("admin menu item controls reveal, restore and delete items under their cate
     const box = element.getBoundingClientRect();
     return element.contains(document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2));
   })).toBe(true);
-  await expect(failureToast).toHaveCount(0, { timeout: 4000 });
+  await expect(failureToast).toHaveCount(0);
   await confirm.getByRole("button", { name: "Delete item" }).click();
   await expect(toast("Spiced coffee deleted from the menu.")).toBeVisible();
   await expect(hiddenRow).toHaveCount(0);
