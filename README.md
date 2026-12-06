@@ -107,6 +107,25 @@ npm run test:e2e --workspace client -- e2e/responsive.spec.js --project=chromium
 
 The production client build and all 10 checks in this focused run passed for the indigo and lime update.
 
+## Deploy Café Rasa on Render
+
+The [Render Blueprint](render.yaml) runs the React site, Express API, and Socket.IO on one Free web service in Singapore. It uses your existing MongoDB Atlas cluster. Serving the site and API from one HTTPS origin lets the existing session cookies work. [Render Blueprints](https://render.com/docs/infrastructure-as-code)
+
+1. Commit and push the deployment files to GitHub. In Render, select **New → Blueprint**, connect **MyCafe**, and select `main`.
+2. Enter your Atlas connection string as `MONGODB_URI`. For a new database, generate an MFA encryption key with the command below and enter it as `MFA_ENCRYPTION_KEY`. If the database already contains enrolled admins, use the key that encrypted their MFA secrets. The Blueprint generates the two JWT secrets on the first deploy.
+3. Open the web service in Render and copy the ranges under **Connect → Outbound** into your Atlas IP access list. After Atlas saves the ranges, select **Manual Deploy → Deploy latest commit** if the first deploy could not reach the database. [Render outbound IPs](https://render.com/docs/outbound-ip-addresses)
+4. Open the Render HTTPS URL for the site. Append `/api/v1/health` to confirm it returns `{"status":"ok"}`.
+
+```powershell
+node -p "require('node:crypto').randomBytes(32).toString('hex')"
+```
+
+To reuse an existing Render service, leave its root directory blank and use `npm ci --include=dev && npm run build --workspace client` for the build and `npm run start --workspace server` for the start command. Set `SERVE_CLIENT=true`, `NODE_ENV=production`, and the database and authentication variables. `CLIENT_URL` defaults to the service's Render URL. If you previously set `CLIENT_URL` or `VITE_API_URL`, update them to the Render origin and its `/api/v1` base, respectively, or remove them to use the defaults.
+
+For a fresh cloud database, use `npm run bootstrap-admin` in a private local terminal with your Atlas URI and the same MFA key as Render. The terminal also needs the JWT secrets and, in production mode, the site's HTTPS `CLIENT_URL`. Allow your current IP in Atlas before running the script. The [local setup instructions](#setup) describe the authenticator prompt.
+
+Render deploys from the connected Git branch. The version-tag workflow below publishes a separate GitHub Release.
+
 ## GitHub Actions CI/CD
 
 The [CI/CD workflow](.github/workflows/ci.yml) runs on pull requests, pushes to `main`, version tags such as `v1.0.0`, and manual runs from the **Actions** tab. It runs the API tests, production client build, and dependency audit on Node.js 24. Playwright and axe checks run on Chromium, Firefox, and WebKit with a fresh MongoDB service for each browser job. The Chromium job also runs the production preview performance checks. Failed browser runs attach Playwright traces when available.

@@ -1,4 +1,5 @@
-export const apiUrl = import.meta.env.VITE_API_URL || "http://localhost:5000/api/v1";
+const defaultApiOrigin = import.meta.env.DEV ? "http://localhost:5000" : window.location.origin;
+export const apiUrl = import.meta.env.VITE_API_URL || `${defaultApiOrigin}/api/v1`;
 let csrfToken;
 
 export async function apiRequest(path, options = {}) {

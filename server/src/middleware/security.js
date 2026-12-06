@@ -40,6 +40,8 @@ export function csrfProtection(req, res, next) {
 }
 
 export function applySecurity(app) {
+  const clientOrigin = process.env.CLIENT_URL || "http://localhost:5173";
+  const socketOrigin = clientOrigin.replace(/^http/, "ws");
   app.disable("x-powered-by");
   app.use(helmet({
     contentSecurityPolicy: {
@@ -47,13 +49,13 @@ export function applySecurity(app) {
         defaultSrc: ["'self'"],
         imgSrc: ["'self'", "data:", "https:"],
         scriptSrc: ["'self'"],
-        styleSrc: ["'self'", "'unsafe-inline'"],
-        connectSrc: ["'self'", process.env.CLIENT_URL || "http://localhost:5173"]
+        styleSrc: ["'self'", "'unsafe-inline'", "https://fonts.googleapis.com"],
+        connectSrc: ["'self'", clientOrigin, socketOrigin]
       }
     }
   }));
   app.use(cors({
-    origin: process.env.CLIENT_URL || "http://localhost:5173",
+    origin: clientOrigin,
     credentials: true,
     methods: ["GET", "POST", "PATCH", "DELETE"]
   }));
